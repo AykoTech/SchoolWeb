@@ -1,0 +1,2 @@
+-- Seed di sviluppo per SchoolWeb (Step 2: tabelle e RLS)
+-- Questo file è vuoto allo Step 1: le tabelle arrivano allo Step 2.

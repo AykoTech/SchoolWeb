@@ -1,0 +1,154 @@
+{
+  "subjects": [
+    {
+      "id": 1001,
+      "description": "1^LINGUA INGLESE",
+      "order": 1,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1007,
+      "description": "DIRITTO",
+      "order": 10,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1010,
+      "description": "ECONOMIA AZIENDALE (TRIENNIO)",
+      "order": 22,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1017,
+      "description": "ECONOMIA POLITICA",
+      "order": 25,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1020,
+      "description": "EDUCAZIONE CIVICA",
+      "order": 26,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1023,
+      "description": "INFORMATICA",
+      "order": 38,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        },
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1027,
+      "description": "LINGUA E LETTERATURA ITALIANA",
+      "order": 48,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1032,
+      "description": "MATEMATICA",
+      "order": 51,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1035,
+      "description": "SCIENZE MOTORIE E SPORTIVE",
+      "order": 76,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    },
+    {
+      "id": 1038,
+      "description": "STORIA",
+      "order": 81,
+      "teachers": [
+        {
+          "teacherId": "[REDACTED:teacherId]",
+          "teacherName": "[REDACTED:teacherName]"
+        }
+      ]
+    }
+  ]
+}

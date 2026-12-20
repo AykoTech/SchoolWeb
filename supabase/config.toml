@@ -1,0 +1,45 @@
+[local]
+listen_address = "127.0.0.1"
+
+[local.services.database]
+port = 54322
+
+[local.services.storage]
+port = 54323
+
+[local.services.realtime]
+port = 54324
+
+[local.services.auth]
+port = 54321
+
+[local.services.kong]
+port = 54333
+
+[local.services.postgrest]
+port = 54334
+
+[local.services.edge]
+port = 54335
+
+[local.services.logflare]
+port = 54328
+
+[local.services.pg_meta]
+port = 54326
+
+[local.services.pooler]
+port = 54329
+
+[local.services.image_optimization]
+port = 54336
+
+[local.services.vector]
+port = 54340
+
+[db]
+project_id = "schoolweb-local"
+major_version = 16
+
+[web]
+dev_port = 3000

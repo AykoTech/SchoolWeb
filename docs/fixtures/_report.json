@@ -1,0 +1,433 @@
+{
+  "generatedAt": "2026-12-20T16:38:01.415Z",
+  "baseUrl": "https://web.spaggiari.eu/rest/v1",
+  "login": {
+    "status": 200,
+    "shape": {
+      "$": [
+        "object"
+      ],
+      "$.ident": [
+        "string"
+      ],
+      "$.firstName": [
+        "string"
+      ],
+      "$.lastName": [
+        "string"
+      ],
+      "$.showPwdChangeReminder": [
+        "boolean"
+      ],
+      "$.tokenAP": [
+        "string"
+      ],
+      "$.token": [
+        "string"
+      ],
+      "$.release": [
+        "string"
+      ],
+      "$.expire": [
+        "string"
+      ]
+    },
+    "tokenLifetimeMinutes": 90
+  },
+  "endpoints": [
+    {
+      "name": "cards",
+      "path": "/students/{studentId}/cards",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.cards": [
+          "array"
+        ],
+        "$.cards[]": [
+          "object"
+        ],
+        "$.cards[].ident": [
+          "string"
+        ],
+        "$.cards[].usrType": [
+          "string"
+        ],
+        "$.cards[].usrId": [
+          "number"
+        ],
+        "$.cards[].miurSchoolCode": [
+          "string"
+        ],
+        "$.cards[].miurDivisionCode": [
+          "string"
+        ],
+        "$.cards[].firstName": [
+          "string"
+        ],
+        "$.cards[].lastName": [
+          "string"
+        ],
+        "$.cards[].birthDate": [
+          "string"
+        ],
+        "$.cards[].fiscalCode": [
+          "string"
+        ],
+        "$.cards[].schCode": [
+          "string"
+        ],
+        "$.cards[].schName": [
+          "string"
+        ],
+        "$.cards[].schDedication": [
+          "string"
+        ],
+        "$.cards[].schCity": [
+          "string"
+        ],
+        "$.cards[].schProv": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": "grades",
+      "path": "/students/{studentId}/grades",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.grades": [
+          "array"
+        ],
+        "$.grades[]": [
+          "object"
+        ],
+        "$.grades[].subjectId": [
+          "number"
+        ],
+        "$.grades[].subjectCode": [
+          "null"
+        ],
+        "$.grades[].subjectDesc": [
+          "string"
+        ],
+        "$.grades[].evtId": [
+          "number"
+        ],
+        "$.grades[].evtCode": [
+          "string"
+        ],
+        "$.grades[].evtDate": [
+          "string"
+        ],
+        "$.grades[].decimalValue": [
+          "null",
+          "number"
+        ],
+        "$.grades[].displayValue": [
+          "string"
+        ],
+        "$.grades[].displaPos": [
+          "number"
+        ],
+        "$.grades[].notesForFamily": [
+          "string"
+        ],
+        "$.grades[].color": [
+          "string"
+        ],
+        "$.grades[].canceled": [
+          "boolean"
+        ],
+        "$.grades[].underlined": [
+          "boolean"
+        ],
+        "$.grades[].periodPos": [
+          "number"
+        ],
+        "$.grades[].periodDesc": [
+          "string"
+        ],
+        "$.grades[].periodLabel": [
+          "string"
+        ],
+        "$.grades[].componentPos": [
+          "number"
+        ],
+        "$.grades[].componentDesc": [
+          "string"
+        ],
+        "$.grades[].weightFactor": [
+          "number"
+        ],
+        "$.grades[].skillId": [
+          "number"
+        ],
+        "$.grades[].gradeMasterId": [
+          "number"
+        ],
+        "$.grades[].skillDesc": [
+          "null"
+        ],
+        "$.grades[].skillCode": [
+          "null"
+        ],
+        "$.grades[].skillMasterId": [
+          "number"
+        ],
+        "$.grades[].skillValueDesc": [
+          "string"
+        ],
+        "$.grades[].skillValueShortDesc": [
+          "null"
+        ],
+        "$.grades[].skillValueNote": [
+          "string"
+        ],
+        "$.grades[].oldskillId": [
+          "number"
+        ],
+        "$.grades[].oldskillDesc": [
+          "string"
+        ],
+        "$.grades[].noAverage": [
+          "boolean"
+        ],
+        "$.grades[].teacherName": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": "subjects",
+      "path": "/students/{studentId}/subjects",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.subjects": [
+          "array"
+        ],
+        "$.subjects[]": [
+          "object"
+        ],
+        "$.subjects[].id": [
+          "number"
+        ],
+        "$.subjects[].description": [
+          "string"
+        ],
+        "$.subjects[].order": [
+          "number"
+        ],
+        "$.subjects[].teachers": [
+          "array"
+        ],
+        "$.subjects[].teachers[]": [
+          "object"
+        ],
+        "$.subjects[].teachers[].teacherId": [
+          "string"
+        ],
+        "$.subjects[].teachers[].teacherName": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": "periods",
+      "path": "/students/{studentId}/periods",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.periods": [
+          "array"
+        ],
+        "$.periods[]": [
+          "object"
+        ],
+        "$.periods[].periodCode": [
+          "string"
+        ],
+        "$.periods[].periodPos": [
+          "number"
+        ],
+        "$.periods[].periodDesc": [
+          "string"
+        ],
+        "$.periods[].periodLabel": [
+          "string"
+        ],
+        "$.periods[].isFinal": [
+          "boolean"
+        ],
+        "$.periods[].dateStart": [
+          "string"
+        ],
+        "$.periods[].dateEnd": [
+          "string"
+        ],
+        "$.periods[].miurDivisionCode": [
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "absences",
+      "path": "/students/{studentId}/absences/details",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.events": [
+          "array"
+        ],
+        "$.events[]": [
+          "object"
+        ],
+        "$.events[].evtId": [
+          "number"
+        ],
+        "$.events[].evtCode": [
+          "string"
+        ],
+        "$.events[].evtDate": [
+          "string"
+        ],
+        "$.events[].evtHPos": [
+          "null",
+          "number"
+        ],
+        "$.events[].evtValue": [
+          "null",
+          "number"
+        ],
+        "$.events[].evtTime": [
+          "string"
+        ],
+        "$.events[].isJustified": [
+          "boolean"
+        ],
+        "$.events[].justifReasonCode": [
+          "string"
+        ],
+        "$.events[].justifReasonDesc": [
+          "string"
+        ],
+        "$.events[].hoursAbsence": [
+          "array"
+        ],
+        "$.events[].webJustifStatus": [
+          "number"
+        ]
+      }
+    },
+    {
+      "name": "agenda",
+      "path": "/students/{studentId}/agenda/all/{yyyymmdd}/{yyyymmdd}",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.agenda": [
+          "array"
+        ],
+        "$.agenda[]": [
+          "object"
+        ],
+        "$.agenda[].evtId": [
+          "number"
+        ],
+        "$.agenda[].evtCode": [
+          "string"
+        ],
+        "$.agenda[].evtDatetimeBegin": [
+          "string"
+        ],
+        "$.agenda[].evtDatetimeEnd": [
+          "string"
+        ],
+        "$.agenda[].isFullDay": [
+          "boolean"
+        ],
+        "$.agenda[].notes": [
+          "string"
+        ],
+        "$.agenda[].authorName": [
+          "string"
+        ],
+        "$.agenda[].classDesc": [
+          "string"
+        ],
+        "$.agenda[].subjectId": [
+          "null"
+        ],
+        "$.agenda[].subjectDesc": [
+          "null"
+        ],
+        "$.agenda[].homeworkId": [
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "calendar",
+      "path": "/students/{studentId}/calendar/all",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.calendar": [
+          "array"
+        ],
+        "$.calendar[]": [
+          "object"
+        ],
+        "$.calendar[].dayDate": [
+          "string"
+        ],
+        "$.calendar[].dayOfWeek": [
+          "number"
+        ],
+        "$.calendar[].dayStatus": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": "lessons_today",
+      "path": "/students/{studentId}/lessons/today",
+      "status": 200,
+      "shape": {
+        "$": [
+          "object"
+        ],
+        "$.lessons": [
+          "array"
+        ]
+      }
+    }
+  ],
+  "classHints": [
+    "cards: $.cards[].miurSchoolCode",
+    "cards: $.cards[].miurDivisionCode",
+    "cards: $.cards[].schCode",
+    "cards: $.cards[].schName",
+    "cards: $.cards[].schDedication",
+    "cards: $.cards[].schCity",
+    "cards: $.cards[].schProv",
+    "periods: $.periods[].miurDivisionCode",
+    "agenda: $.agenda[].classDesc"
+  ]
+}

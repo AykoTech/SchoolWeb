@@ -1,0 +1,20 @@
+{
+  "cards": [
+    {
+      "ident": "[REDACTED:ident]",
+      "usrType": "S",
+      "usrId": 1000,
+      "miurSchoolCode": "[REDACTED:miurSchoolCode]",
+      "miurDivisionCode": "[REDACTED:miurDivisionCode]",
+      "firstName": "[REDACTED:firstName]",
+      "lastName": "[REDACTED:lastName]",
+      "birthDate": "[REDACTED:birthDate]",
+      "fiscalCode": "[REDACTED:fiscalCode]",
+      "schCode": "[REDACTED:schCode]",
+      "schName": "[REDACTED:schName]",
+      "schDedication": "[REDACTED:schDedication]",
+      "schCity": "[REDACTED:schCity]",
+      "schProv": "[REDACTED:schProv]"
+    }
+  ]
+}
