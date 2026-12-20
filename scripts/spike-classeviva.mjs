@@ -47,7 +47,7 @@ async function ask(question, hidden = false) {
 
 // ---------- sanitizzazione ----------
 const SENSITIVE_KEY =
-  /(first|last|full)?name$|^name$|fiscal|birth|mail|phone|tel$|address|indir|city|^prov|^ident$|token|pass|^uid$|teacher|docente|author|^school|^sch[A-Z]|miur|avatar|url$|link$|hash/i;
+  /(first|last|full)?name$|^name$|fiscal|birth|mail|phone|tel$|address|indir|city|^prov|^ident$|token|pass|^uid$|teacher|docente|author|^school|^sch[A-Z]|miur|avatar|url$|link$|hash|^classDesc$/i;
 const FREE_TEXT_KEY =
   /^(notes|notesForFamily|evtText|text|title|body|message|content|annotation|descrizione|argomento)$|reason|motiv|^note/i;
 const ID_KEY = /(^id$|[a-z]Id$)/;

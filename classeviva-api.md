@@ -1,83 +1,76 @@
 # Classeviva REST API — note per SchoolWeb
 
-> API **non ufficiali** (usate dall'app Spaggiari e da client della community). Possono cambiare o essere bloccate senza preavviso.
-> Ogni informazione ha uno stato: **[FONTE]** trovata in documentazione pubblica della community, **[DA VERIFICARE]** non confermata da fonti lette, da chiudere con lo spike (`scripts/spike-classeviva.mjs`).
-> Ultimo aggiornamento: 16 dicembre 2026 (ricerca documentale, nessuna chiamata reale ancora eseguita).
+> API **non ufficiali**. Possono cambiare o essere bloccate senza preavviso.
+> Stato per ogni informazione: **[CONFERMATO]** verificato con una chiamata reale (spike del 20/12/2026, account studente, fixture in `docs/fixtures/`), **[FONTE]** solo da documentazione pubblica della community, **[IPOTESI]** dedotto dai dati ma non certo, **[APERTO]** ancora da chiarire.
+> Ultimo aggiornamento: 20 dicembre 2026.
 
-## Fonti consultate
+## Fonti
 
-- Gist community con elenco endpoint e header (giugno 2023): https://gist.github.com/Gabboxl/11011a49eeb0f699eba7b3efa091b0cb
-- Documentazione del wrapper Python `aiocvv` (client e moduli studenti): https://aiocvv.readthedocs.io/en/latest/api/client.html e https://aiocvv.readthedocs.io/en/latest/api/modules.html
-- Il wrapper `aiocvv` rimanda a una documentazione REST pubblicata da Spaggiari, **non consultata** (non raggiungibile dal mio strumento): `https://web.spaggiari.eu/rest/v1/docs/html` e `/docs/plaintext`. Da aprire a mano (vedi Step 0, parte umana).
+- Gist community (header, lista endpoint, 2023): https://gist.github.com/Gabboxl/11011a49eeb0f699eba7b3efa091b0cb
+- Wrapper Python `aiocvv`: https://aiocvv.readthedocs.io/en/latest/api/client.html, /modules.html
+- Documentazione ufficiale Spaggiari (`/rest/v1/docs/html`, `/docs/plaintext`): **[CONFERMATO] non accessibile** (pagina vuota per Edoardo, 20/12/2026). Non disponibile come fonte.
+- Spike reale: login + 8 endpoint, account studente, formato username `S12345678X` (lettera, 8 cifre, lettera). Fixture sanitizzate in `docs/fixtures/`.
 
-## Base URL
-
-| Info | Stato |
-|---|---|
-| `https://web.spaggiari.eu/rest/v1` | [FONTE] gist + aiocvv |
-| Anni scolastici passati: `https://webYY.spaggiari.eu/rest/v1` (YY = ultime due cifre dell'anno iniziale, es. `web24` per il 2024-2025) | [FONTE] aiocvv. Irrilevante per l'MVP (serve solo l'anno corrente) |
-
-## Header
-
-| Header | Valore | Stato |
-|---|---|---|
-| `Content-Type` | `application/json` | [FONTE] gist |
-| `User-Agent` | `CVVS/std/4.2.3 Android/10` | [FONTE] gist (2023); versione possibilmente obsoleta |
-| `Z-Dev-Apikey` | `Tg1NWEwNGIgIC0K` | [FONTE] gist (2023); chiave pubblica usata dalla community, possibilmente obsoleta |
-| `Z-Auth-Token` (token di sessione sulle chiamate dati) | token ottenuto dal login | **[DA VERIFICARE]** non confermato dalle fonti lette |
-
-## Login
+## Base URL, header, login
 
 | Info | Stato |
 |---|---|
-| Endpoint `POST /auth/login` | [FONTE] gist |
-| Body JSON con campi `ident`, `pass`, `uid` (`ident` = null) | **[DA VERIFICARE]** |
-| Risposta con `token`, `ident`, `firstName`, `lastName`, `release`, `expire` | **[DA VERIFICARE]** |
-| Durata del token (stima: circa 1 ora) | **[DA VERIFICARE]** — lo spike la misura (`tokenLifetimeMinutes` nel report) |
-| Esistono altri flussi (`/auth/ticket`, login SPID `/auth/spidlogin`) | [FONTE] gist. Fuori scope per l'MVP |
+| Base `https://web.spaggiari.eu/rest/v1` | [CONFERMATO] |
+| Header richiesta: `Content-Type: application/json`, `User-Agent: CVVS/std/4.2.3 Android/10`, `Z-Dev-Apikey: Tg1NWEwNGIgIC0K` | [CONFERMATO] — ancora validi nel 2026 nonostante risalgano al 2023 |
+| `POST /auth/login`, body `{ ident: null, pass, uid }` | [CONFERMATO] — HTTP 200 |
+| Risposta login: `ident`, `firstName`, `lastName`, `showPwdChangeReminder` (bool), `token`, `tokenAP` (scopo **[APERTO]**), `release`, `expire` | [CONFERMATO] (struttura) |
+| Header per le chiamate dati: `Z-Auth-Token: <token>` | [CONFERMATO] — tutte le chiamate successive hanno risposto 200 |
+| Durata token | [CONFERMATO] **≈ 90 minuti** |
+| ID studente = sole cifre di `ident`/username (es. da `S12345678X` → `12345678`) | [CONFERMATO] — tutte le chiamate con questo ID hanno risposto 200 |
+| Tipo utente studente: `usrType: "S"` in `cards` | [CONFERMATO] |
 
-## Endpoint studente utili all'MVP (sola lettura)
+## Dati studente (sola lettura) — struttura confermata
 
-`{id}` = identificativo studente. **Regola per ricavarlo dall'ident di login: [DA VERIFICARE]** (ipotesi: solo le cifre, senza lettera iniziale e finale; lo spike usa questa ipotesi).
+### `cards` → `/students/{id}/cards`
+Campi: `ident`, `usrType`, `usrId`, `miurSchoolCode`, `miurDivisionCode`, `firstName`, `lastName`, `birthDate`, `fiscalCode`, `schCode`, `schName`, `schDedication`, `schCity`, `schProv`. [CONFERMATO]
+→ **Chiave scuola+classe (Fase 2):** `miurSchoolCode` + `miurDivisionCode` sembrano il codice MIUR di scuola e sezione/classe — candidati naturali per il `class_key` (sezione 8), più solidi del testo libero `classDesc`. [IPOTESI, da confermare con un secondo account della stessa classe]
 
-| Funzione | Endpoint | Stato |
-|---|---|---|
-| Scheda utente (scuola, ecc.) | `/students/{id}/cards` | [FONTE] gist |
-| Voti | `/students/{id}/grades` (opzionale filtro per materia) | [FONTE] aiocvv |
-| Materie | `/students/{id}/subjects` | [FONTE] gist + aiocvv |
-| Periodi | `/students/{id}/periods` | [FONTE] aiocvv |
-| Assenze | `/students/{id}/absences/details/{begin}/{end}` (date opzionali nel wrapper) | [FONTE] gist + aiocvv. Formato data **[DA VERIFICARE]** (ipotesi `YYYYMMDD`) |
-| Agenda (verifiche, compiti, eventi) | `/students/{id}/agenda/all/{begin}/{end}` (filtro per `event_code` nel wrapper) | [FONTE] gist + aiocvv. Formato data **[DA VERIFICARE]** |
-| Calendario scolastico (giorni lavorativi, festivi) | `/students/{id}/calendar/all` | [FONTE] gist + aiocvv |
-| Lezioni | `/students/{id}/lessons/today`, `/students/{id}/lessons/{start}/{end}` | [FONTE] gist |
-| Panoramica in una chiamata (agenda, lezioni, eventi, voti, note di un periodo) | `overview` nel wrapper aiocvv | [FONTE] aiocvv. Percorso esatto **[DA VERIFICARE]** |
-| Compiti | `/students/{id}/homeworks` | [FONTE] gist. Probabilmente ridondante con l'agenda |
+### `grades` → `/students/{id}/grades`
+Per voto: `subjectId`, `subjectDesc`, `evtId`, `evtCode` (es. `GRV0`), `evtDate` (`YYYY-MM-DD`), `decimalValue` (numero o `null`), `displayValue` (es. `"10-"`, `"9-"`, `"6+"`), `componentDesc` (**`"Scritto/Grafico"`, `"Orale"`, `"Pratico"`**), `weightFactor` (es. `1`, `0.75`), `noAverage` (bool — inverso del nostro `counts_in_average`), `periodPos`/`periodDesc`, `notesForFamily`, `canceled`, `teacherName`. [CONFERMATO]
+- `decimalValue` può essere `null` anche con un `displayValue` presente: nella UI il simulatore deve gestire questo caso. [CONFERMATO, caso osservato]
+- Nessun voto con `noAverage: true` nel campione: comportamento da gestire comunque in base allo schema. [APERTO — meccanismo visto ma non testato su un voto reale escluso]
+
+### `subjects` → `/students/{id}/subjects`
+`id`, `description`, `order`, `teachers[].{teacherId, teacherName}`. Una materia può avere più docenti. [CONFERMATO]
+
+### `periods` → `/students/{id}/periods`
+`periodCode`, `periodPos`, `periodDesc`, `periodLabel`, `isFinal` (bool), `dateStart`, `dateEnd`. **Nel campione reale: 2 periodi, "Primo Periodo" e "Secondo Periodo" (non "quadrimestre"), con `periodPos` 1 e 3** (manca 2: probabilmente riservato a una pagella intermedia non esposta da questo endpoint). [CONFERMATO] — **la nomenclatura dei periodi varia da scuola a scuola** (trimestre/pentamestre vs quadrimestre): PIANO.md e la UI non devono dare per scontato "quadrimestre", vanno usati i `periodDesc`/`periodLabel` restituiti dall'API.
+
+### `absences/details` → `/students/{id}/absences/details`
+`evtId`, `evtCode` (**`ABA0`** = assenza intera, **`ABR0`** = ritardo), `evtDate` (`YYYY-MM-DD`), `evtHPos` (posizione ora, solo sui ritardi), `evtValue` (ore coinvolte, solo sui ritardi), `evtTime`, `isJustified`, `justifReasonCode`/`Desc`, `hoursAbsence` (array, vuoto nel campione), `webJustifStatus`. [CONFERMATO] — `evtHPos`/`evtValue` sembrano "a che ora" e "per quante ore" del ritardo. [IPOTESI]
+- **Nessun evento di uscita anticipata nel campione** (solo `ABA0`/`ABR0`): il codice per le uscite resta **[APERTO]**.
+
+### `agenda/all/{begin}/{end}` → `/students/{id}/agenda/all/{yyyymmdd}/{yyyymmdd}`
+Formato date nel path confermato: `YYYYMMDD`. [CONFERMATO]
+Campi: `evtId`, `evtCode` (visti **`AGNT`**, **`AGCR`** — probabilmente nota/verifica vs colloquio/ricevimento, significato esatto **[APERTO]**), `evtDatetimeBegin`/`End` (ISO con timezone), `isFullDay`, `notes`, `authorName`, **`classDesc`** (testo libero, es. `"4CSIA SISTEMI INFORMATIVI AZIENDALI"`), `subjectId`/`subjectDesc` (risultati `null` nel campione — possibile differenza tra "evento" e "verifica legata a una materia"), `homeworkId`. [CONFERMATO]
+- ⚠️ **`classDesc` contiene il nome leggibile della classe** (nelle fixture ora oscurato; lo script di spike lo oscura dalla versione aggiornata). Da trattare come dato da **non mostrare mai in chiaro nella vista di classe condivisa** e da non salvare in testo libero lato server (va solo nell'hash del `class_key`, sezione 8). Aggiornare il modulo `lib/classeviva/normalize.ts` per non esporlo a valle, se non per uso interno al calcolo dell'hash.
+
+### `calendar/all` → `/students/{id}/calendar/all`
+`dayDate`, `dayOfWeek` (numerico, convenzione **[APERTO]** — sembra 1 = domenica), `dayStatus` con tre valori osservati: **`SD`** (giorno di lezione), **`HD`** (vacanza/festivo), **`NW`** (non lavorativo, es. domenica). [IPOTESI, coerente con la distribuzione osservata ma non confermata da fonti]
+
+### `lessons/today`
+`{ "lessons": [] }` quando non ci sono lezioni (es. weekend). Struttura con lezioni non ancora osservata. [CONFERMATO lo scheletro, APERTO il contenuto]
 
 ## Endpoint da NON usare (scrivono o cambiano stato)
+Invariato: scrittura su compiti, lettura/adesione bacheca (segna come letto), cambio password/email, minigame. Non testati in questo spike (sola lettura, come da piano).
 
-SchoolWeb è **sola lettura**. Vietati nel modulo `lib/classeviva`:
+## Domande ancora aperte
 
-- `homeworks/insertStudentMsg`, `homeworks/uploadStudentFile`, `homeworks/removeStudentFile`, `homeworks/setTeacherMsgStatus` — modificano dati.
-- Lettura/adesione di comunicazioni in bacheca (`noticeboard` read/join): secondo la documentazione di `aiocvv` **segna la comunicazione come letta** su Classeviva, quindi ha un effetto collaterale. Non necessario per l'MVP.
-- `xauth/changepassword`, `xauth/requestemail`, `xauth/sendemail`, `auth/minigame`.
-
-## Tipi di utente
-
-Il wrapper distingue studente, genitore e docente; i genitori usano un modulo con endpoint diversi. **MVP: solo account studente** (gli altri vanno rifiutati con messaggio chiaro). [FONTE] aiocvv. Come riconoscere il tipo dall'ident: **[DA VERIFICARE]** (ipotesi: la lettera iniziale, `S` per studente).
-
-## Domande aperte da chiudere con lo spike
-
-- [ ] Header del token: è davvero `Z-Auth-Token`?
-- [ ] Forma esatta di body e risposta del login; codici d'errore per credenziali sbagliate.
-- [ ] Regola per ricavare `{id}` dall'ident.
-- [ ] Durata effettiva del token.
-- [ ] Formato delle date nei path (`YYYYMMDD`?) e nelle risposte.
-- [ ] Campi dei voti: valore numerico, testo ("7+", "7½"), peso, flag di esclusione dalla media, periodo, tipo di prova, data.
-- [ ] Come ricavare **scuola e classe**: quali campi di `cards`/altri endpoint contengono un codice scuola e un identificativo di classe affidabili (vedi `classHints` nel report). Serve per il `class_key` della Fase 2.
-- [ ] Come ricavare il **monte ore** (probabilmente non disponibile: input manuale dell'utente).
-- [ ] Gli endpoint funzionano ancora con la chiave/User-Agent della community (2023)?
-- [ ] Le pagine `https://web.spaggiari.eu/rest/v1/docs/html` e `/docs/plaintext` sono accessibili? Se sì, salvarle in `docs/spaggiari-docs/`.
+- [ ] Significato esatto di `tokenAP` nella risposta di login.
+- [ ] Significato di `evtCode` `AGCR` vs `AGNT` in agenda (e altri codici non ancora visti, es. compiti).
+- [ ] Codice evento per le uscite anticipate in `absences`.
+- [ ] Convenzione di `dayOfWeek` nel calendario e significato esatto di `HD`/`NW`/`SD`.
+- [ ] Conferma che `miurSchoolCode` + `miurDivisionCode` sono stabili e uguali per tutti gli studenti della stessa classe (richiede un secondo account di test).
+- [ ] Comportamento quando un voto ha `noAverage: true`.
+- [ ] Contenuto di `lessons/today` con lezioni presenti.
 
 ## Esempi sanitizzati
 
-Generati da `scripts/spike-classeviva.mjs` in `docs/fixtures/` (`*.sample.json` + `_report.json`). **Non ancora generati.**
+Note per scrivere i test: nelle fixture gli **id sono rimappati** (da 1000 in su) e le **date sono spostate di -364 giorni** (stesso giorno della settimana), quindi non corrispondono all'anno scolastico reale. I test non devono dipendere dalla data odierna: usare date fisse o un clock iniettato.
+
+In `docs/fixtures/`: `cards.sample.json`, `grades.sample.json`, `subjects.sample.json`, `periods.sample.json`, `absences.sample.json`, `agenda.sample.json`, `calendar.sample.json`, `lessons_today.sample.json`, `_report.json`.

@@ -145,15 +145,18 @@ TURNSTILE_SECRET_KEY
 
 ## 5. Integrazione Classeviva
 
-> ⚠️ Questa sezione riassume **documentazione pubblica della community**, non ancora verificata con chiamate reali. La fonte di verità è `docs/classeviva-api.md` (con lo stato [FONTE] / [DA VERIFICARE] per ogni informazione). Se i due documenti divergono, vale `docs/classeviva-api.md`.
+> La fonte di verità per i dettagli è `docs/classeviva-api.md`, aggiornato dopo lo spike reale del 20/12/2026 (login, token, ID studente ed endpoint confermati; alcuni dettagli minori restano aperti). Se i due documenti divergono, vale `docs/classeviva-api.md`.
 
-### 5.1 Endpoint noti (dettaglio in `docs/classeviva-api.md`)
+### 5.1 Endpoint confermati (dettaglio in `docs/classeviva-api.md`)
 
-- Base: `https://web.spaggiari.eu/rest/v1`
-- **Login:** `POST /auth/login`. Header della community: `Content-Type: application/json`, `User-Agent` e `Z-Dev-Apikey` (valori nel doc, risalgono al 2023 e possono essere obsoleti). Body (`ident`, `pass`, `uid`) e forma della risposta **da verificare**.
-- **Dati studente (sola lettura):** `/students/{id}/cards`, `/grades`, `/subjects`, `/periods`, `/absences/details`, `/agenda/all/{begin}/{end}`, `/calendar/all`, `/lessons/today`. Header del token (ipotesi `Z-Auth-Token`) e formato date **da verificare**.
+- Base: `https://web.spaggiari.eu/rest/v1`.
+- **Login:** `POST /auth/login`, body `{ ident: null, pass, uid }`. Header: `Content-Type: application/json`, `User-Agent` e `Z-Dev-Apikey` (valori della community, ancora validi). Risposta con `token`, `expire`, nome e cognome. **Token valido ≈ 90 minuti.**
+- **Header dati:** `Z-Auth-Token: <token>`.
+- **ID studente:** sole cifre dello username (es. `S12345678X` → `12345678`). Confermato funzionante.
+- **Dati studente (sola lettura):** `/students/{id}/cards`, `/grades`, `/subjects`, `/periods`, `/absences/details`, `/agenda/all/{YYYYMMDD}/{YYYYMMDD}`, `/calendar/all`, `/lessons/today`. Struttura di ciascuno confermata, vedi `docs/classeviva-api.md` per i campi.
+- **Attenzione terminologia:** i periodi si chiamano "Primo/Secondo Periodo" in questa scuola, non "quadrimestre": la UI deve usare il `periodDesc` restituito dall'API, non un'etichetta fissa.
 - **Vietati** (scrivono o cambiano stato): invio/upload/rimozione sui compiti, lettura/adesione in bacheca (segna come letto), cambio password/email.
-- L'`{id}` studente si ricava dall'identificativo di login (regola **da verificare**).
+- Ancora aperti (non bloccanti per l'MVP): significato di alcuni codici evento minori, convenzione esatta di `dayOfWeek` nel calendario — elenco completo in `docs/classeviva-api.md`.
 
 ### 5.2 Regole del modulo `lib/classeviva`
 
@@ -219,7 +222,7 @@ Un endpoint di login può essere abusato per fare brute force su Classeviva. Mis
 
 ---
 
-## 7. Modello dati (bozza)
+## 7. Modello dati (allineato ai dati reali dello Step 0)
 
 Tutte le tabelle hanno `id uuid pk`, `created_at`, e RLS attiva.
 
@@ -227,13 +230,14 @@ Tutte le tabelle hanno `id uuid pk`, `created_at`, e RLS attiva.
 - `profiles` — `id` (= auth uid), `user_hash` unique, `display_name` null, `consent_version`, `consent_at`, `share_names` bool default false, `monte_ore_annuo` null, `last_sync_at`, `deleted_at`.
 - `invites` — `code_hash`, `used_by` null, `used_at` null, `expires_at`. (Whitelist beta: codici monouso.)
 
-**Cache Classeviva (per utente)**
-- `subjects` — `user_id`, `external_id`, `name`.
-- `periods` — `user_id`, `external_id`, `label`, `start`, `end`.
-- `grades` — `user_id`, `external_id`, `subject_id`, `period_id`, `value numeric null`, `display text`, `weight numeric`, `counts_in_average bool`, `date`, `kind`, `note` null. Unique `(user_id, external_id)`.
-- `absences` — `user_id`, `external_id`, `type` (assenza/ritardo/uscita), `date`, `hours` null, `justified bool`.
-- `agenda_events` — `user_id`, `external_id`, `type` (verifica/compito/altro), `date`, `subject_id` null, `title`, `notes` null.
+**Cache Classeviva (per utente)** — campi allineati ai dati reali dello spike (Step 0)
+- `subjects` — `user_id`, `external_id`, `name`, `sort_order`. (I nomi dei docenti **non** si salvano: minimizzazione dei dati.)
+- `periods` — `user_id`, `external_id`, `code`, `position`, `label` (da `periodLabel`, mai fisso nel codice), `is_final`, `start`, `end`.
+- `grades` — `user_id`, `external_id` (`evtId`), `subject_id`, `period_id`, `value numeric null` (`decimalValue`, può essere null), `display text` (`displayValue`, es. "9-"), `weight numeric` (`weightFactor`), `counts_in_average bool` (inverso di `noAverage`), `canceled bool`, `component` (`componentDesc`: Scritto/Grafico, Orale, Pratico), `date`. Unique `(user_id, external_id)`.
+- `absences` — `user_id`, `external_id`, `type` (da `evtCode`: `ABA0` assenza, `ABR0` ritardo; uscite anticipate da chiarire), `date`, `hour_position` null (`evtHPos`), `hours` null (`evtValue`), `justified bool`. (Il motivo della giustificazione, testo libero, **non** si salva.)
+- `agenda_events` — `user_id`, `external_id`, `type` (da `evtCode`: `AGNT`, `AGCR`, altri da mappare), `starts_at`, `ends_at`, `full_day bool`, `subject_id` null, `notes` null. (`authorName` e `classDesc` **non** si salvano.)
 - `sync_runs` — `user_id`, `started_at`, `finished_at`, `status`, `error_code` null.
+- `school_days` — `user_id`, `date`, `status` (`SD` lezione, `HD` vacanza, `NW` non lavorativo — ipotesi da confermare), dalla `calendar/all`.
 
 **Personali**
 - `tasks` — checklist personale: `user_id`, `title`, `due_date`, `done`.
@@ -254,7 +258,7 @@ Tutte le tabelle hanno `id uuid pk`, `created_at`, e RLS attiva.
 
 **Obiettivo:** unire gli studenti della stessa classe senza codici da scambiarsi e senza esporre dati.
 
-1. Dopo il login si leggono da Classeviva: codice scuola, identificativo/descrizione della classe, anno scolastico. *(Da verificare nello Step 0 quali campi espongono davvero scuola e classe; se non c'è un ID di classe affidabile, valutare un'impronta ricavata da insieme di materie e docenti, con la fragilità che comporta.)*
+1. Dopo il login si leggono da `cards`: `miurSchoolCode` (scuola) e `miurDivisionCode` (sezione/classe), confermati dallo spike dello Step 0. *(Da verificare con un secondo account della stessa classe: che i due valori combacino tra compagni. Se `miurDivisionCode` risultasse assente o instabile per qualche scuola, usare come ripiego il `classDesc` testuale dell'agenda, solo dentro l'hash, mai in chiaro.)*
 2. Si calcola `class_key = HMAC-SHA256(HASH_PEPPER, codice_scuola | id_classe | anno_scolastico)`. I valori in chiaro non vengono salvati.
 3. Se esiste una classe con quel `class_key` l'utente viene aggiunto come membro, altrimenti la classe viene creata.
 4. Il fatto di aver superato un login Classeviva valido prova l'appartenenza alla classe: nessuno può entrare in una classe senza esserne studente.
@@ -269,27 +273,14 @@ Tutte le tabelle hanno `id uuid pk`, `created_at`, e RLS attiva.
 
 ### FASE 1 — MVP individuale
 
-**Step 0 — Spike API (diviso tra AI e umano)**
+**Step 0 — Spike API** ✅ **completato (20/12/2026)**
 - *Obiettivo:* verificare come risponde davvero Classeviva e produrre fixture sanitizzate.
-- *Stato:* 🟡 parte AI completata, **in attesa della parte umana**.
-
-*Parte AI — ✅ fatta*
-- [x] Ricerca della documentazione pubblica della community e compilazione di `docs/classeviva-api.md` (endpoint, header, tipi di utente, endpoint vietati, domande aperte; ogni informazione marcata [FONTE] o [DA VERIFICARE]).
-- [x] Script `scripts/spike-classeviva.mjs`: login (password chiesta a terminale con input nascosto), lettura degli endpoint in sola lettura, sanitizzazione, **controllo anti-perdita** che blocca la scrittura se nei dati restano username, nome, cognome, codice fiscale, scuola o città, e `_report.json` con la struttura dei dati. Testato contro un server finto con dati inventati: nessuna perdita, password e token mai scritti.
-
-*Parte umana — ⏳ da fare (richiede le TUE credenziali reali)*
-- [ ] 1. Eseguire in locale `node scripts/spike-classeviva.mjs` (Node 18+) con il proprio account **studente**. Digitare username e password solo nel terminale.
-- [ ] 2. Rileggere a mano i file in `docs/fixtures/` (nomi, cognomi, nome scuola, città, date che identificano) e correggere o eliminare ciò che non va.
-- [ ] 3. Tornare con: il contenuto di `docs/fixtures/_report.json` e dei file `*.sample.json` rivisti, più eventuali errori mostrati dallo script.
-- [ ] 4. *(Facoltativo)* Aprire nel browser `https://web.spaggiari.eu/rest/v1/docs/html`, dire se la pagina è accessibile e, se sì, incollare o salvare il testo.
-- [ ] 5. Rispondere: l'account usato è di tipo studente? Qual è il formato dell'username (es. `S` + cifre + lettera)? *(Non scrivere l'username reale: basta il formato.)*
-
-*Dopo la parte umana (AI)*
-- [ ] Aggiornare `docs/classeviva-api.md` chiudendo le domande aperte (header token, body login, regola `{id}`, durata token, formato date, campi dei voti, campi scuola/classe).
-- [ ] Aggiornare PIANO.md: sezione 5, sezione 8 (campi per il `class_key`), modello dati (sezione 7) se i campi reali differiscono.
-- [ ] Creare le fixture definitive in `src/lib/classeviva/__fixtures__/`.
-
-- *Accettazione:* esistono fixture sanitizzate per cards, grades, subjects, periods, absences, agenda; le domande aperte di `docs/classeviva-api.md` sono chiuse o motivate. **L'agente non riceve mai credenziali reali, password o token.**
+- *Risultato:* login, token (`Z-Auth-Token`, durata ≈ 90 minuti) e regola per l'ID studente **confermati** con una chiamata reale; struttura di tutti gli 8 endpoint dell'MVP confermata. Dettaglio completo in `docs/classeviva-api.md`. Fixture sanitizzate in `docs/fixtures/` (controllate a mano da Edoardo, nessun dato personale residuo tranne `classDesc`, segnalato e da trattare come sensibile nel modulo di normalizzazione).
+- *Note per gli step successivi:*
+  - I periodi scolastici si chiamano "Primo/Secondo Periodo" (non "quadrimestre"): usare sempre `periodDesc`/`periodLabel` dall'API, mai un'etichetta fissa nel codice o nella UI.
+  - `miurSchoolCode` + `miurDivisionCode` (da `cards`) sono i candidati migliori per il `class_key` di Fase 2 (sezione 8), più solidi del testo libero `classDesc` dell'agenda.
+  - Restano alcuni dettagli minori aperti (vedi `docs/classeviva-api.md`, sezione "Domande ancora aperte"): non bloccano l'MVP, da verificare quando emergono nei test reali (Step 3 e seguenti).
+- *Accettazione:* ✅ fixture sanitizzate presenti per cards, grades, subjects, periods, absences, agenda, calendar, lessons_today. **L'agente non ha mai ricevuto credenziali reali, password o token.**
 
 **Step 1 — Bootstrap progetto**
 - *Attività:* Next.js + TypeScript strict + Tailwind + shadcn/ui; ESLint, Prettier; Vitest e Playwright; `lib/env.ts` con Zod; Supabase CLI in locale; GitHub Actions (lint, typecheck, test); `AGENTS.md`; layout mobile-first con tema chiaro/scuro.
